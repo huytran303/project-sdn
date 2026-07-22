@@ -15,12 +15,38 @@ function PracticePage() {
   const [questions, setQuestions] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [answers, setAnswers] = useState({}); // { questionId: selectedIndex }
+  const [bookmarkedIds, setBookmarkedIds] = useState(new Set()); // id cac cau da luu
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     questionApi.getCategories().then((data) => setCategories(data.categories)).catch(() => {});
+    questionApi
+      .getBookmarks()
+      .then((data) => setBookmarkedIds(new Set(data.questions.map((q) => q._id))))
+      .catch(() => {});
   }, []);
+
+  const handleToggleBookmark = async (questionId) => {
+    const isSaved = bookmarkedIds.has(questionId);
+    // cap nhat UI truoc cho muot, rollback neu loi
+    setBookmarkedIds((prev) => {
+      const next = new Set(prev);
+      isSaved ? next.delete(questionId) : next.add(questionId);
+      return next;
+    });
+    try {
+      isSaved
+        ? await questionApi.removeBookmark(questionId)
+        : await questionApi.addBookmark(questionId);
+    } catch {
+      setBookmarkedIds((prev) => {
+        const next = new Set(prev);
+        isSaved ? next.add(questionId) : next.delete(questionId);
+        return next;
+      });
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -86,6 +112,8 @@ function PracticePage() {
             selectedIndex={answers[q._id] ?? null}
             onSelect={(optIdx) => setAnswers((prev) => ({ ...prev, [q._id]: optIdx }))}
             showResult={answers[q._id] !== undefined}
+            bookmarked={bookmarkedIds.has(q._id)}
+            onToggleBookmark={handleToggleBookmark}
           />
         ))}
 

@@ -8,6 +8,7 @@ import PracticePage from './pages/PracticePage.jsx';
 import ExamPage from './pages/ExamPage.jsx';
 import ResultPage from './pages/ResultPage.jsx';
 import HistoryPage from './pages/HistoryPage.jsx';
+import SavedQuestionsPage from './pages/SavedQuestionsPage.jsx';
 import QuestionAdminPage from './pages/admin/QuestionAdminPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -24,6 +25,7 @@ function App() {
         <Route element={<ProtectedRoute userOnly />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/practice" element={<PracticePage />} />
+          <Route path="/saved" element={<SavedQuestionsPage />} />
           <Route path="/exam" element={<ExamPage />} />
           <Route path="/result/:id" element={<ResultPage />} />
           <Route path="/history" element={<HistoryPage />} />

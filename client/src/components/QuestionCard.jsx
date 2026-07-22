@@ -1,11 +1,20 @@
-import { Card, Form, Badge, Alert } from 'react-bootstrap';
+import { Card, Form, Badge, Alert, Button } from 'react-bootstrap';
 
 /**
  * Hien thi 1 cau hoi trac nghiem.
  * - showResult=false: che do lam bai (chi chon dap an)
  * - showResult=true: hien dap an dung/sai + giai thich
+ * - onToggleBookmark: neu truyen vao thi hien nut ⭐ danh dau cau hoi
  */
-function QuestionCard({ question, index, selectedIndex, onSelect, showResult = false }) {
+function QuestionCard({
+  question,
+  index,
+  selectedIndex,
+  onSelect,
+  showResult = false,
+  bookmarked = false,
+  onToggleBookmark,
+}) {
   const getOptionVariant = (optIdx) => {
     if (!showResult) return '';
     if (optIdx === question.correctIndex) return 'text-success fw-bold';
@@ -17,7 +26,19 @@ function QuestionCard({ question, index, selectedIndex, onSelect, showResult = f
     <Card className="mb-3 shadow-sm">
       <Card.Header className="d-flex justify-content-between align-items-center">
         <span className="fw-semibold">Câu {index + 1}</span>
-        {question.isCritical && <Badge bg="danger">Câu điểm liệt</Badge>}
+        <span className="d-flex align-items-center gap-2">
+          {question.isCritical && <Badge bg="danger">Câu điểm liệt</Badge>}
+          {onToggleBookmark && (
+            <Button
+              variant={bookmarked ? 'warning' : 'outline-secondary'}
+              size="sm"
+              title={bookmarked ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi để ôn lại'}
+              onClick={() => onToggleBookmark(question._id)}
+            >
+              {bookmarked ? '★ Đã lưu' : '☆ Lưu'}
+            </Button>
+          )}
+        </span>
       </Card.Header>
       <Card.Body>
         <Card.Text className="fs-6 fw-medium">{question.content}</Card.Text>
