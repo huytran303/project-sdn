@@ -36,6 +36,9 @@ function AppNavbar() {
                 <Nav.Link as={NavLink} to="/practice" onClick={handleNotificationClick}>
                   Ôn tập
                 </Nav.Link>
+                {/* <Nav.Link as={NavLink} to="/saved" onClick={handleNotificationClick}>
+                  Câu đã lưu
+                </Nav.Link> */}
                 <Nav.Link as={NavLink} to="/exam" onClick={handleNotificationClick}>
                   Thi thử
                 </Nav.Link>

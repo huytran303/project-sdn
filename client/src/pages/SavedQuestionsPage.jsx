@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import questionApi from '../api/questionApi.js';
 import QuestionCard from '../components/QuestionCard.jsx';
 
-// Trang xem lai cac cau hoi da danh dau - hien san dap an + giai thich de on lai
 function SavedQuestionsPage() {
   const [questions, setQuestions] = useState(null);
   const [error, setError] = useState('');
@@ -18,11 +17,11 @@ function SavedQuestionsPage() {
 
   const handleRemove = async (questionId) => {
     const prev = questions;
-    setQuestions((qs) => qs.filter((q) => q._id !== questionId)); // bo khoi danh sach ngay
+    setQuestions((qs) => qs.filter((q) => q._id !== questionId));
     try {
       await questionApi.removeBookmark(questionId);
     } catch {
-      setQuestions(prev); // rollback neu loi
+      setQuestions(prev);
     }
   };
 
@@ -44,7 +43,7 @@ function SavedQuestionsPage() {
 
   return (
     <Container className="py-4">
-      <h3 className="mb-4">⭐ Câu hỏi đã lưu ({questions.length})</h3>
+      <h3 className="mb-4">Câu hỏi đã lưu ({questions.length})</h3>
 
       {questions.length === 0 ? (
         <Alert variant="info">

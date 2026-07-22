@@ -3,6 +3,7 @@ import { Container, Row, Col, Card, Button, Badge, Spinner, Alert, Modal } from 
 import { useNavigate } from 'react-router-dom';
 import examApi from '../api/examApi.js';
 import QuestionCard from '../components/QuestionCard.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const formatTime = (seconds) => {
   const m = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -27,10 +28,30 @@ const loadAnswers = (attemptId) => {
   }
 };
 
+// Danh dau (bookmark) cau hoi de xem lai truoc khi nop - chi luu tam trong localStorage
+const flagsKey = (attemptId) => `exam-flags-${attemptId}`;
+const loadFlags = (attemptId) => {
+  try {
+    const raw = localStorage.getItem(flagsKey(attemptId));
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch {
+    return new Set();
+  }
+};
+
+// Nhan cho nut danh dau luc thi (khac voi "Luu" o che do on tap)
+const EXAM_FLAG_LABELS = {
+  on: 'Đã đánh dấu',
+  off: 'Đánh dấu',
+  titleOn: 'Bỏ đánh dấu câu hỏi',
+  titleOff: 'Đánh dấu để xem lại trước khi nộp',
+};
+
 function ExamPage() {
   const navigate = useNavigate();
   const [exam, setExam] = useState(null);
   const [answers, setAnswers] = useState({}); // { questionId: selectedIndex }
+  const [flagged, setFlagged] = useState(new Set());
   const [current, setCurrent] = useState(0);
   const [timeLeft, setTimeLeft] = useState(0);
   const [error, setError] = useState('');
@@ -39,13 +60,25 @@ function ExamPage() {
   const [starting, setStarting] = useState(false);
   const [checking, setChecking] = useState(true); // dang kiem tra bai do dang
   const [resumed, setResumed] = useState(false); // co khoi phuc bai cu khong
+  const { setActive } = useAuth();
   const submittedRef = useRef(false);
 
   // Vao lam bai: nap de + dap an da luu + thoi gian con lai (theo server)
   const enterExam = useCallback((data) => {
     setExam(data);
     setAnswers(loadAnswers(data.attemptId));
+    setFlagged(loadFlags(data.attemptId));
     setTimeLeft(computeTimeLeft(data.startedAt, data.durationMinutes));
+    setActive(data); // danh dau "dang co bai thi" de navbar chan chuyen trang
+  }, [setActive]);
+
+  // Bat/tat danh dau 1 cau hoi (chi luu tam, khong gui len server)
+  const toggleFlag = useCallback((questionId) => {
+    setFlagged((prev) => {
+      const next = new Set(prev);
+      next.has(questionId) ? next.delete(questionId) : next.add(questionId);
+      return next;
+    });
   }, []);
 
   const handleSubmit = useCallback(async () => {
@@ -58,7 +91,9 @@ function ExamPage() {
         selectedIndex,
       }));
       const result = await examApi.submit(exam.attemptId, payload);
+      setActive(null);
       localStorage.removeItem(answersKey(exam.attemptId)); // don dap an da luu
+      localStorage.removeItem(flagsKey(exam.attemptId)); // don cac cau da danh dau
       navigate(`/result/${result.attemptId}`);
     } catch (err) {
       submittedRef.current = false;
@@ -77,7 +112,7 @@ function ExamPage() {
           setResumed(true);
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setChecking(false));
   }, [enterExam]);
 
@@ -104,6 +139,12 @@ function ExamPage() {
     if (!exam) return;
     localStorage.setItem(answersKey(exam.attemptId), JSON.stringify(answers));
   }, [answers, exam]);
+
+  // Luu cac cau da danh dau de reload con giu nguyen
+  useEffect(() => {
+    if (!exam) return;
+    localStorage.setItem(flagsKey(exam.attemptId), JSON.stringify([...flagged]));
+  }, [flagged, exam]);
 
   // Canh bao khi roi trang luc dang thi do (F5, dong tab, chuyen URL ngoai app)
   useEffect(() => {
@@ -209,6 +250,9 @@ function ExamPage() {
             index={current}
             selectedIndex={answers[question._id] ?? null}
             onSelect={(optIdx) => setAnswers((prev) => ({ ...prev, [question._id]: optIdx }))}
+            bookmarked={flagged.has(question._id)}
+            onToggleBookmark={toggleFlag}
+            bookmarkLabels={EXAM_FLAG_LABELS}
           />
           <div className="d-flex justify-content-between">
             <Button
@@ -245,12 +289,15 @@ function ExamPage() {
                   <Button
                     key={q._id}
                     size="sm"
+                    className="position-relative"
                     variant={
-                      idx === current
-                        ? 'primary'
-                        : answers[q._id] !== undefined
-                          ? 'success'
-                          : 'outline-secondary'
+                      flagged.has(q._id)
+                        ? 'warning'
+                        : idx === current
+                          ? 'primary'
+                          : answers[q._id] !== undefined
+                            ? 'success'
+                            : 'outline-secondary'
                     }
                     style={{ width: 42 }}
                     onClick={() => setCurrent(idx)}

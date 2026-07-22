@@ -5,7 +5,15 @@ import { Card, Form, Badge, Alert, Button } from 'react-bootstrap';
  * - showResult=false: che do lam bai (chi chon dap an)
  * - showResult=true: hien dap an dung/sai + giai thich
  * - onToggleBookmark: neu truyen vao thi hien nut ⭐ danh dau cau hoi
+ * - bookmarkLabels: tuy bien chu tren nut (vd luc thi la "danh dau de xem lai")
  */
+const DEFAULT_BOOKMARK_LABELS = {
+  on: '★ Đã lưu',
+  off: '☆ Lưu',
+  titleOn: 'Bỏ lưu câu hỏi',
+  titleOff: 'Lưu câu hỏi để ôn lại',
+};
+
 function QuestionCard({
   question,
   index,
@@ -14,6 +22,7 @@ function QuestionCard({
   showResult = false,
   bookmarked = false,
   onToggleBookmark,
+  bookmarkLabels = DEFAULT_BOOKMARK_LABELS,
 }) {
   const getOptionVariant = (optIdx) => {
     if (!showResult) return '';
@@ -32,10 +41,10 @@ function QuestionCard({
             <Button
               variant={bookmarked ? 'warning' : 'outline-secondary'}
               size="sm"
-              title={bookmarked ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi để ôn lại'}
+              title={bookmarked ? bookmarkLabels.titleOn : bookmarkLabels.titleOff}
               onClick={() => onToggleBookmark(question._id)}
             >
-              {bookmarked ? '★ Đã lưu' : '☆ Lưu'}
+              {bookmarked ? bookmarkLabels.on : bookmarkLabels.off}
             </Button>
           )}
         </span>

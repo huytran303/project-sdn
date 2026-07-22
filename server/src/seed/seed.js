@@ -4,6 +4,7 @@ dotenv.config();
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Question from '../models/Question.js';
+import Bookmark from '../models/Bookmark.js';
 
 // ==================== DU LIEU CAU HOI MAU (A1) ====================
 const questions = [
@@ -353,6 +354,34 @@ const seed = async () => {
     } else {
       console.log('ℹ️ Tai khoan admin da ton tai');
     }
+
+    // Tao san 1 tai khoan hoc vien (role user) de co du lieu bookmark demo
+    const userEmail = 'user@fpt.edu.vn';
+    let demoUser = await User.findOne({ email: userEmail });
+    if (!demoUser) {
+      demoUser = await User.create({
+        username: 'Học viên',
+        email: userEmail,
+        password: '123456',
+        role: 'user',
+      });
+      console.log(`✅ Da tao tai khoan hoc vien: ${userEmail} / 123456`);
+    } else {
+      console.log('ℹ️ Tai khoan hoc vien da ton tai');
+    }
+
+    // Danh dau san cau hoi dau tien cua moi chu de cho hoc vien
+    await Bookmark.deleteMany({ user: demoUser._id });
+    const seenCategory = new Set();
+    const bookmarkQuestions = inserted.filter((q) => {
+      if (seenCategory.has(q.category)) return false;
+      seenCategory.add(q.category);
+      return true;
+    });
+    await Bookmark.insertMany(
+      bookmarkQuestions.map((q) => ({ user: demoUser._id, question: q._id }))
+    );
+    console.log(`✅ Da danh dau san ${bookmarkQuestions.length} cau hoi cho hoc vien`);
 
     console.log('🎉 Seed hoan tat!');
     process.exit(0);
