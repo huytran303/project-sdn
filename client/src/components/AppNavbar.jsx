@@ -29,6 +29,7 @@ function AppNavbar() {
                 <Nav.Link as={NavLink} to="/practice">Ôn tập</Nav.Link>
                 <Nav.Link as={NavLink} to="/exam">Thi thử</Nav.Link>
                 <Nav.Link as={NavLink} to="/history">Lịch sử thi</Nav.Link>
+                <Nav.Link as={NavLink} to="/dashboard">Thống kê</Nav.Link>
               </>
             ))}
           </Nav>

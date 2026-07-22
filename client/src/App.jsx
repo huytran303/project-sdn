@@ -8,6 +8,7 @@ import PracticePage from './pages/PracticePage.jsx';
 import ExamPage from './pages/ExamPage.jsx';
 import ResultPage from './pages/ResultPage.jsx';
 import HistoryPage from './pages/HistoryPage.jsx';
+import StatsPage from './pages/StatsPage.jsx';
 import QuestionAdminPage from './pages/admin/QuestionAdminPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -27,6 +28,7 @@ function App() {
           <Route path="/exam" element={<ExamPage />} />
           <Route path="/result/:id" element={<ResultPage />} />
           <Route path="/history" element={<HistoryPage />} />
+          <Route path="/dashboard" element={<StatsPage />} />
         </Route>
 
         {/* Man quan tri: phai dang nhap va la admin */}

@@ -1,6 +1,6 @@
 import Question from '../models/Question.js';
 import ExamAttempt from '../models/ExamAttempt.js';
-import { EXAM_CONFIG } from '../utils/constants.js';
+import { EXAM_CONFIG, CATEGORIES } from '../utils/constants.js';
 
 // An dap an dung khi gui de thi cho client
 const toExamQuestion = (q) => ({
@@ -148,6 +148,87 @@ export const getHistory = async (req, res, next) => {
       .sort({ submittedAt: -1 })
       .select('score total passed failedByCritical startedAt submittedAt');
     res.json({ attempts });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /api/exams/stats - thong ke ket qua thi cua nguoi dung (tinh bang aggregation)
+export const getStats = async (req, res, next) => {
+  try {
+    const userId = req.user._id;
+    const match = { user: userId, status: 'submitted' };
+
+    // 1) Thong ke tong quan: so lan thi, so lan dat, diem TB, diem cao nhat
+    const [overall] = await ExamAttempt.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: null,
+          totalExams: { $sum: 1 },
+          passedCount: { $sum: { $cond: ['$passed', 1, 0] } },
+          avgScore: { $avg: '$score' },
+          bestScore: { $max: '$score' },
+          examTotal: { $max: '$total' },
+        },
+      },
+    ]);
+
+    // 2) Do chinh xac theo tung chu de: unwind cau tra loi -> lookup Question -> group theo category
+    const byCategoryRaw = await ExamAttempt.aggregate([
+      { $match: match },
+      { $unwind: '$answers' },
+      {
+        $lookup: {
+          from: 'questions',
+          localField: 'answers.question',
+          foreignField: '_id',
+          as: 'q',
+        },
+      },
+      { $unwind: '$q' },
+      {
+        $group: {
+          _id: '$q.category',
+          total: { $sum: 1 },
+          correct: { $sum: { $cond: ['$answers.isCorrect', 1, 0] } },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          category: '$_id',
+          total: 1,
+          correct: 1,
+          wrong: { $subtract: ['$total', '$correct'] },
+          accuracy: {
+            $round: [{ $multiply: [{ $divide: ['$correct', '$total'] }, 100] }, 0],
+          },
+        },
+      },
+      { $sort: { accuracy: 1 } }, // chu de yeu nhat len dau
+    ]);
+
+    // Gan nhan tieng Viet cho tung chu de
+    const labelMap = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.label]));
+    const byCategory = byCategoryRaw.map((c) => ({ ...c, label: labelMap[c.category] || c.category }));
+
+    const totalExams = overall?.totalExams || 0;
+    const passedCount = overall?.passedCount || 0;
+
+    res.json({
+      stats: {
+        totalExams,
+        passedCount,
+        failedCount: totalExams - passedCount,
+        passRate: totalExams ? Math.round((passedCount / totalExams) * 100) : 0,
+        avgScore: overall ? Math.round(overall.avgScore * 10) / 10 : 0,
+        bestScore: overall?.bestScore || 0,
+        examTotal: overall?.examTotal || EXAM_CONFIG.QUESTION_COUNT,
+        weakestCategory: byCategory[0]?.label || null,
+        byCategory,
+      },
+    });
   } catch (error) {
     next(error);
   }
