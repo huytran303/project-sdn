@@ -3,13 +3,20 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
 function AppNavbar() {
-  const { user, logout } = useAuth();
+  const { user, logout, active } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
     navigate('/');
   };
+
+  const handleNotificationClick = (e) => {
+    if (active) {
+      e.preventDefault();
+      alert(`Bạn đang có một bài thi chưa hoàn thành. Hãy tiếp tục làm bài thi hoặc nộp bài!`);
+    }
+  }
 
   return (
     <Navbar bg="dark" data-bs-theme="dark" expand="lg" sticky="top">
@@ -26,9 +33,15 @@ function AppNavbar() {
               </Nav.Link>
             ) : (
               <>
-                <Nav.Link as={NavLink} to="/practice">Ôn tập</Nav.Link>
-                <Nav.Link as={NavLink} to="/exam">Thi thử</Nav.Link>
-                <Nav.Link as={NavLink} to="/history">Lịch sử thi</Nav.Link>
+                <Nav.Link as={NavLink} to="/practice" onClick={handleNotificationClick}>
+                  Ôn tập
+                </Nav.Link>
+                <Nav.Link as={NavLink} to="/exam" onClick={handleNotificationClick}>
+                  Thi thử
+                </Nav.Link>
+                <Nav.Link as={NavLink} to="/history" onClick={handleNotificationClick}>
+                  Lịch sử thi
+                </Nav.Link>
               </>
             ))}
           </Nav>
