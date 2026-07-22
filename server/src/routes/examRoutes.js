@@ -1,10 +1,12 @@
 import { Router } from 'express';
-import { createExam, submitExam, getHistory, getExamById, getActiveExam } from '../controllers/examController.js';
+import { createExam, submitExam, getHistory, getExamById, getActiveExam, getLeaderboard } from '../controllers/examController.js';
 import { protect } from '../middlewares/auth.js';
 
 const router = Router();
 
-router.use(protect); // tat ca route thi deu yeu cau dang nhap
+router.get('/leaderboard', getLeaderboard); // cong khai - dat truoc protect
+
+router.use(protect); // cac route con lai deu yeu cau dang nhap
 
 router.post('/', createExam);
 router.get('/active', getActiveExam);

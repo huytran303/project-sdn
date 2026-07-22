@@ -8,6 +8,7 @@ import PracticePage from './pages/PracticePage.jsx';
 import ExamPage from './pages/ExamPage.jsx';
 import ResultPage from './pages/ResultPage.jsx';
 import HistoryPage from './pages/HistoryPage.jsx';
+import LeaderboardPage from './pages/LeaderboardPage.jsx';
 import QuestionAdminPage from './pages/admin/QuestionAdminPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -16,9 +17,10 @@ function App() {
     <>
       <AppNavbar />
       <Routes>
-        {/* Cong khai: chi con dang nhap / dang ky */}
+        {/* Cong khai: dang nhap / dang ky / bang xep hang */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
 
         {/* Man hoc/thi: phai dang nhap va khong phai admin */}
         <Route element={<ProtectedRoute userOnly />}>

@@ -141,6 +141,51 @@ export const submitExam = async (req, res, next) => {
   }
 };
 
+// GET /api/exams/leaderboard - bang xep hang top 10 (cong khai)
+// Moi user chi tinh bai DAT co diem cao nhat; hoa diem thi uu tien nop som hon.
+export const getLeaderboard = async (req, res, next) => {
+  try {
+    const leaderboard = await ExamAttempt.aggregate([
+      { $match: { status: 'submitted', passed: true } },
+      // sap xep truoc de $first lay dung bai tot nhat cua moi user
+      { $sort: { score: -1, submittedAt: 1 } },
+      {
+        $group: {
+          _id: '$user',
+          score: { $first: '$score' },
+          total: { $first: '$total' },
+          submittedAt: { $first: '$submittedAt' },
+        },
+      },
+      // ghep sang collection users de lay ten (khong lo email/password)
+      {
+        $lookup: {
+          from: 'users',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'user',
+        },
+      },
+      { $unwind: '$user' },
+      {
+        $project: {
+          _id: 0,
+          username: '$user.username',
+          score: 1,
+          total: 1,
+          submittedAt: 1,
+        },
+      },
+      { $sort: { score: -1, submittedAt: 1 } }, // xep hang chung: diem cao + nop som len top
+      { $limit: 10 },
+    ]);
+
+    res.json({ leaderboard });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // GET /api/exams/history - lich su thi cua nguoi dung
 export const getHistory = async (req, res, next) => {
   try {

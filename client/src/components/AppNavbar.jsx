@@ -20,6 +20,7 @@ function AppNavbar() {
         <Navbar.Toggle aria-controls="main-nav" />
         <Navbar.Collapse id="main-nav">
           <Nav className="me-auto">
+            <Nav.Link as={NavLink} to="/leaderboard">🏆 Xếp hạng</Nav.Link>
             {user && (user.role === 'admin' ? (
               <Nav.Link as={NavLink} to="/admin/questions">
                 Quản lý câu hỏi <Badge bg="warning" text="dark">Admin</Badge>
